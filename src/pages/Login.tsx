@@ -8,6 +8,20 @@ export function Login() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [idle] = useState(() => takeIdleNotice());
+  const [usePassword, setUsePassword] = useState(false);
+  const [password, setPassword] = useState('');
+
+  const signInPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return;
+    setBusy(true); setErr(null);
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setBusy(false);
+    setPassword('');
+    // Same message for a wrong password and an unknown email, so it doesn't reveal who has access.
+    if (error) setErr(/rate|too many/i.test(error.message) ? 'Too many attempts. Wait a few minutes and try again.' : 'That email and password didn’t match.');
+    // On success the app picks up the new session and moves on (including the 2-step check).
+  };
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,15 +54,25 @@ export function Login() {
             <button className="link-btn" onClick={() => setSent(false)}>Use a different email</button>
           </>
         ) : (
-          <form onSubmit={send}>
+          <form onSubmit={usePassword ? signInPassword : send}>
             <h2>Sign in</h2>
-            <p className="muted">Team members and partners only. We’ll email you a one-time sign-in link.</p>
+            <p className="muted">{usePassword ? 'Team members and partners only.' : 'Team members and partners only. We’ll email you a one-time sign-in link.'}</p>
             {idle && <div className="banner banner-info">You were signed out after {idle} minutes of inactivity.</div>}
             <label className="field"><span className="field-label">Work email</span>
               <input type="email" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
             </label>
+            {usePassword && (
+              <label className="field"><span className="field-label">Password</span>
+                <input type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              </label>
+            )}
             {err && <div className="banner banner-bad">{err}</div>}
-            <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Sending…' : 'Email me a sign-in link'}</button>
+            <button className="btn btn-primary btn-block" disabled={busy}>
+              {usePassword ? (busy ? 'Signing in…' : 'Sign in') : (busy ? 'Sending…' : 'Email me a sign-in link')}
+            </button>
+            <button type="button" className="link-btn small" style={{ marginTop: 12 }} onClick={() => { setUsePassword((v) => !v); setErr(null); setPassword(''); }}>
+              {usePassword ? 'Email me a sign-in link instead' : 'Sign in with a password instead'}
+            </button>
           </form>
         )}
         <p className="login-foot">Authorized users only.</p>
