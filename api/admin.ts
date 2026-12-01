@@ -5,7 +5,7 @@
  *
  * Vercel env (server-only): SUPABASE_SERVICE_ROLE_KEY, VITE_SUPABASE_URL
  */
-import { adminClient, readBody, requireAdmin } from './_lib/server';
+import { adminClient, readBody, requireAdmin } from './_lib/server.js';
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });

@@ -10,7 +10,7 @@
  * Vercel env (server-only): SUPABASE_SERVICE_ROLE_KEY, VITE_SUPABASE_URL,
  *   NOTIFY_WEBHOOK_SECRET, RESEND_API_KEY, NOTIFY_FROM, SITE_URL
  */
-import { adminClient, emailLayout, readBody, secretMatches, sendEmails, shortName, siteUrl } from './_lib/server';
+import { adminClient, emailLayout, readBody, secretMatches, sendEmails, shortName, siteUrl } from './_lib/server.js';
 
 type Recipient = { email: string | null; email_notifications: boolean | null; active: boolean | null };
 const emailsOf = (rows: Recipient[] | null | undefined) =>

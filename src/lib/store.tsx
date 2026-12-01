@@ -4,6 +4,7 @@ import { computeComp, lockValues, type CompBreakdown } from './comp';
 import { FUNDED_STAGES, brokerStageLabel, stageDef } from './constants';
 import { money, today } from './format';
 import { DEMO_ADMIN_ID } from './seed';
+import { isSafeReturnPath } from './safePath';
 import type {
   Activity, ActivityType, AppSettings, Broker, BrokerActivity, BrokerDeal, Deal, DealFile, Lender, Offer, Payment, Profile, Visibility,
 } from './types';
@@ -67,7 +68,7 @@ const store = {
 };
 export const rememberReturnPath = () => {
   const p = window.location.pathname + window.location.search;
-  if (p && p !== '/') store.set(RETURN_KEY, p);
+  if (p !== '/' && isSafeReturnPath(p)) store.set(RETURN_KEY, p);
 };
 export const takeIdleNotice = () => { const v = store.get(IDLE_FLAG, true); store.del(IDLE_FLAG, true); return v; };
 
@@ -176,8 +177,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     supabase.auth.getSession().then(({ data }) => {
       // Came back from a sign-in link: return to the page they originally opened (e.g. a deal from an email alert).
       const back = store.get(RETURN_KEY);
-      if (data.session && back && window.location.pathname === '/' && !window.location.search) {
-        window.history.replaceState(null, '', back);
+      if (data.session && isSafeReturnPath(back) && window.location.pathname === '/' && !window.location.search) {
+        try { window.history.replaceState(null, '', back); } catch { /* never block sign-in over a bad saved path */ }
       }
       if (data.session) store.del(RETURN_KEY);
       setAuthUserId(data.session?.user.id ?? null); setAuthChecked(true);

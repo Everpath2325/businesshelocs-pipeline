@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "build:demo": "vite build --mode demo --outDir dist-demo",
     "preview": "vite preview",
-    "test": "tsx scripts/comp.test.ts && tsx scripts/reader.test.ts && tsx scripts/import.test.ts && tsx scripts/api.test.ts"
+    "test": "tsx scripts/esm.test.ts && tsx scripts/comp.test.ts && tsx scripts/reader.test.ts && tsx scripts/import.test.ts && tsx scripts/api.test.ts && tsx scripts/safepath.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
