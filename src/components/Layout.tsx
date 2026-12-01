@@ -3,6 +3,7 @@ import { NavLink, Outlet, useSearchParams } from 'react-router-dom';
 import { useStore } from '../lib/store';
 import { DealDrawer } from './DealDrawer';
 import { NewDealModal } from './NewDealModal';
+import { MismoImport } from './MismoImport';
 import { Modal } from './ui';
 
 export function useDealDrawer() {
@@ -28,6 +29,7 @@ export function Layout() {
   const { me, isAdmin, demo, profiles, setDemoUser, signOut, toast, resetDemoData, ask, pendingAsk } = useStore();
   const drawer = useDealDrawer();
   const [newOpen, setNewOpen] = useState(false);
+  const [mismoOpen, setMismoOpen] = useState(false);
 
   const nav = [
     { to: '/', label: 'Dashboard', icon: '◧' },
@@ -75,12 +77,16 @@ export function Layout() {
       <main className="main">
         <div className="topbar">
           <div />
-          <button className="btn btn-primary" onClick={() => setNewOpen(true)}>+ New deal</button>
+          <div className="row-gap">
+            <button className="btn" onClick={() => setMismoOpen(true)}>Upload MISMO</button>
+            <button className="btn btn-primary" onClick={() => setNewOpen(true)}>+ New deal</button>
+          </div>
         </div>
         <div className="page"><Outlet context={{ openNew: () => setNewOpen(true) }} /></div>
       </main>
 
       {drawer.id && <DealDrawer dealId={drawer.id} initialTab={drawer.tab ?? undefined} onClose={drawer.close} />}
+      {mismoOpen && <MismoImport onClose={() => setMismoOpen(false)} onCreated={(id) => { setMismoOpen(false); drawer.open(id); }} />}
       {newOpen && <NewDealModal onClose={() => setNewOpen(false)} onCreated={(id) => { setNewOpen(false); drawer.open(id); }} />}
       {toast && <div className="toast">{toast}</div>}
       {pendingAsk && (

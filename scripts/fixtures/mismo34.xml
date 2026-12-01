@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MESSAGE xmlns="http://www.mismo.org/residential/2009/schemas" xmlns:xlink="http://www.w3.org/1999/xlink" MISMOReferenceModelIdentifier="3.4.032420160128">
+  <DEAL_SETS><DEAL_SET><DEALS><DEAL>
+    <ASSETS>
+      <ASSET xlink:label="ASSET_1">
+        <OWNED_PROPERTY>
+          <OWNED_PROPERTY_DETAIL><OwnedPropertySubjectIndicator>true</OwnedPropertySubjectIndicator></OWNED_PROPERTY_DETAIL>
+          <PROPERTY><ADDRESS><AddressLineText>482 Maple Ridge Dr</AddressLineText><CityName>Northville</CityName><StateCode>MI</StateCode><PostalCode>48167</PostalCode></ADDRESS>
+            <PROPERTY_DETAIL><PropertyEstimatedValueAmount>640000</PropertyEstimatedValueAmount></PROPERTY_DETAIL></PROPERTY>
+        </OWNED_PROPERTY>
+      </ASSET>
+      <ASSET xlink:label="ASSET_2">
+        <OWNED_PROPERTY>
+          <OWNED_PROPERTY_DETAIL><OwnedPropertySubjectIndicator>false</OwnedPropertySubjectIndicator></OWNED_PROPERTY_DETAIL>
+          <PROPERTY><ADDRESS><AddressLineText>17 Lake St</AddressLineText><CityName>Novi</CityName><StateCode>MI</StateCode><PostalCode>48375</PostalCode></ADDRESS></PROPERTY>
+        </OWNED_PROPERTY>
+      </ASSET>
+    </ASSETS>
+    <COLLATERALS><COLLATERAL><SUBJECT_PROPERTY>
+      <ADDRESS><AddressLineText>482 Maple Ridge Dr</AddressLineText><CityName>Northville</CityName><StateCode>MI</StateCode><PostalCode>48167-1234</PostalCode></ADDRESS>
+      <PROPERTY_DETAIL><PropertyUsageType>PrimaryResidence</PropertyUsageType><PropertyEstimatedValueAmount>650000</PropertyEstimatedValueAmount></PROPERTY_DETAIL>
+    </SUBJECT_PROPERTY></COLLATERAL></COLLATERALS>
+    <LIABILITIES>
+      <LIABILITY xlink:label="LIABILITY_1"><LIABILITY_DETAIL><LiabilityType>MortgageLoan</LiabilityType><LiabilityUnpaidBalanceAmount>310000.00</LiabilityUnpaidBalanceAmount></LIABILITY_DETAIL></LIABILITY>
+      <LIABILITY xlink:label="LIABILITY_2"><LIABILITY_DETAIL><LiabilityType>MortgageLoan</LiabilityType><LiabilityUnpaidBalanceAmount>145000</LiabilityUnpaidBalanceAmount></LIABILITY_DETAIL></LIABILITY>
+      <LIABILITY xlink:label="LIABILITY_3"><LIABILITY_DETAIL><LiabilityType>Revolving</LiabilityType><LiabilityUnpaidBalanceAmount>9000</LiabilityUnpaidBalanceAmount></LIABILITY_DETAIL></LIABILITY>
+    </LIABILITIES>
+    <LOANS>
+      <LOAN LoanRoleType="SubjectLoan">
+        <HELOC><HELOC_RULE><HELOCMaximumBalanceAmount>150000</HELOCMaximumBalanceAmount></HELOC_RULE></HELOC>
+        <LOAN_IDENTIFIERS>
+          <LOAN_IDENTIFIER><LoanIdentifier>MERS-1000123</LoanIdentifier><LoanIdentifierType>MERS_MIN</LoanIdentifierType></LOAN_IDENTIFIER>
+          <LOAN_IDENTIFIER><LoanIdentifier>LF-2026-0042</LoanIdentifier><LoanIdentifierType>LenderLoan</LoanIdentifierType></LOAN_IDENTIFIER>
+        </LOAN_IDENTIFIERS>
+        <TERMS_OF_LOAN><BaseLoanAmount>125000</BaseLoanAmount><LoanPurposeType>Other</LoanPurposeType></TERMS_OF_LOAN>
+      </LOAN>
+    </LOANS>
+    <PARTIES>
+      <PARTY>
+        <INDIVIDUAL><NAME><FirstName>Dana</FirstName><MiddleName>R</MiddleName><LastName>Whitfield</LastName></NAME>
+          <CONTACT_POINTS>
+            <CONTACT_POINT><CONTACT_POINT_TELEPHONE><ContactPointTelephoneValue>2485550101</ContactPointTelephoneValue></CONTACT_POINT_TELEPHONE><CONTACT_POINT_DETAIL><ContactPointRoleType>Home</ContactPointRoleType></CONTACT_POINT_DETAIL></CONTACT_POINT>
+            <CONTACT_POINT><CONTACT_POINT_TELEPHONE><ContactPointTelephoneValue>2485550199</ContactPointTelephoneValue></CONTACT_POINT_TELEPHONE><CONTACT_POINT_DETAIL><ContactPointRoleType>Mobile</ContactPointRoleType></CONTACT_POINT_DETAIL></CONTACT_POINT>
+            <CONTACT_POINT><CONTACT_POINT_EMAIL><ContactPointEmailValue>dana@whitfieldhvac.com</ContactPointEmailValue></CONTACT_POINT_EMAIL></CONTACT_POINT>
+          </CONTACT_POINTS>
+        </INDIVIDUAL>
+        <ROLES><ROLE>
+          <BORROWER>
+            <BORROWER_DETAIL><BorrowerBirthDate>1979-04-12</BorrowerBirthDate><BorrowerClassificationType>Primary</BorrowerClassificationType></BORROWER_DETAIL>
+            <CREDIT_SCORES>
+              <CREDIT_SCORE><CREDIT_SCORE_DETAIL><CreditScoreValue>741</CreditScoreValue></CREDIT_SCORE_DETAIL></CREDIT_SCORE>
+              <CREDIT_SCORE><CREDIT_SCORE_DETAIL><CreditScoreValue>722</CreditScoreValue></CREDIT_SCORE_DETAIL></CREDIT_SCORE>
+              <CREDIT_SCORE><CREDIT_SCORE_DETAIL><CreditScoreValue>760</CreditScoreValue></CREDIT_SCORE_DETAIL></CREDIT_SCORE>
+            </CREDIT_SCORES>
+            <EMPLOYERS><EMPLOYER>
+              <ADDRESS><AddressLineText>9100 Industrial Pkwy</AddressLineText><CityName>Plymouth</CityName><StateCode>MI</StateCode><PostalCode>48170</PostalCode></ADDRESS>
+              <EMPLOYMENT><EmploymentBorrowerSelfEmployedIndicator>true</EmploymentBorrowerSelfEmployedIndicator><EmploymentStatusType>Current</EmploymentStatusType></EMPLOYMENT>
+              <LEGAL_ENTITY><LEGAL_ENTITY_DETAIL><FullName>Whitfield Heating &amp; Air LLC</FullName></LEGAL_ENTITY_DETAIL></LEGAL_ENTITY>
+            </EMPLOYER></EMPLOYERS>
+            <RESIDENCES><RESIDENCE>
+              <ADDRESS><AddressLineText>482 Maple Ridge Dr</AddressLineText><CityName>Northville</CityName><StateCode>MI</StateCode><PostalCode>48167</PostalCode></ADDRESS>
+              <RESIDENCE_DETAIL><BorrowerResidencyType>Current</BorrowerResidencyType></RESIDENCE_DETAIL>
+            </RESIDENCE></RESIDENCES>
+          </BORROWER>
+          <ROLE_DETAIL><PartyRoleType>Borrower</PartyRoleType></ROLE_DETAIL>
+        </ROLE></ROLES>
+        <TAXPAYER_IDENTIFIERS><TAXPAYER_IDENTIFIER><TaxpayerIdentifierType>SocialSecurityNumber</TaxpayerIdentifierType><TaxpayerIdentifierValue>123456789</TaxpayerIdentifierValue></TAXPAYER_IDENTIFIER></TAXPAYER_IDENTIFIERS>
+      </PARTY>
+      <PARTY>
+        <INDIVIDUAL><NAME><FirstName>Sam</FirstName><LastName>Whitfield</LastName><SuffixName>Jr</SuffixName></NAME></INDIVIDUAL>
+        <ROLES><ROLE><BORROWER><BORROWER_DETAIL><BorrowerClassificationType>Secondary</BorrowerClassificationType></BORROWER_DETAIL>
+          <CREDIT_SCORES><CREDIT_SCORE><CREDIT_SCORE_DETAIL><CreditScoreValue>650</CreditScoreValue></CREDIT_SCORE_DETAIL></CREDIT_SCORE></CREDIT_SCORES></BORROWER>
+          <ROLE_DETAIL><PartyRoleType>Borrower</PartyRoleType></ROLE_DETAIL></ROLE></ROLES>
+        <TAXPAYER_IDENTIFIERS><TAXPAYER_IDENTIFIER><TaxpayerIdentifierValue>987-65-4321</TaxpayerIdentifierValue></TAXPAYER_IDENTIFIER></TAXPAYER_IDENTIFIERS>
+      </PARTY>
+      <PARTY>
+        <LEGAL_ENTITY><LEGAL_ENTITY_DETAIL><FullName>Summit Capital Partners</FullName></LEGAL_ENTITY_DETAIL></LEGAL_ENTITY>
+        <ROLES><ROLE><ROLE_DETAIL><PartyRoleType>LoanOriginationCompany</PartyRoleType></ROLE_DETAIL></ROLE></ROLES>
+      </PARTY>
+      <PARTY>
+        <INDIVIDUAL><NAME><FirstName>Matthew</FirstName><LastName>Morrow</LastName></NAME></INDIVIDUAL>
+        <ROLES><ROLE><ROLE_DETAIL><PartyRoleType>LoanOriginator</PartyRoleType></ROLE_DETAIL></ROLE></ROLES>
+      </PARTY>
+    </PARTIES>
+    <RELATIONSHIPS>
+      <RELATIONSHIP xlink:from="LIABILITY_1" xlink:to="ASSET_1" xlink:arcrole="urn:fdc:mismo.org:2009:residential/LIABILITY_IsAssociatedWith_OWNED_PROPERTY"/>
+      <RELATIONSHIP xlink:from="LIABILITY_2" xlink:to="ASSET_2" xlink:arcrole="urn:fdc:mismo.org:2009:residential/LIABILITY_IsAssociatedWith_OWNED_PROPERTY"/>
+    </RELATIONSHIPS>
+  </DEAL></DEALS></DEAL_SET></DEAL_SETS>
+</MESSAGE>

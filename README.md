@@ -84,6 +84,12 @@ Brokers upload the application (PDF or photo, up to 25 MB) with at least the bor
 
 Go to Settings → Import existing deals → **Download template** (or use your own sheet; common column names like "Client", "Status" and "Referred By" are recognized). Save it as CSV and upload it. You'll see a preview with every problem listed per row: unknown lender, bad date, Figure marked consumer, and so on. Rows with problems are skipped. Likely duplicates are skipped by default, and new broker names can be created for you. Funded rows get their comp locked at import. Payment history isn't imported; record received comp on each deal afterwards.
 
+## Creating deals from MISMO files
+
+Click **Upload MISMO** in the top bar and drop in one or more MISMO XML exports from your LOS (MISMO 3.4/ULAD, or legacy 2.3). Files are read in the browser (`src/lib/mismo.ts`). Each file shows what was pulled: borrower and co-borrower, contact info, the business name (self-employed employer), the subject property (home) address, occupancy, value, existing liens on that property, requested line, FICO band (middle score), and the lender loan number. You must say who referred each deal before anything is saved: pick an existing broker, add a new one on the spot (admins only), or choose "No broker". If the file's loan origination company matches a broker, that broker is preselected. Possible duplicates are flagged. Purpose and lender stay blank until you set them from the offers. The original file is saved privately with the deal.
+
+MISMO data runs through the same `extractToDealFields()` rules as the application reader. SSNs, birth dates and bank details are never read, and the business address is only used to warn when it matches the home address. Fannie Mae 3.2 (.fnm) files aren't MISMO and are rejected with a message.
+
 ---
 
 ## Developing

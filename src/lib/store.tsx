@@ -91,7 +91,7 @@ interface Store extends Data {
   offersOf: (dealId: string) => Offer[];
   filesOf: (dealId: string) => DealFile[];
   // deal actions
-  createDeal: (d: Partial<Deal>) => Promise<Deal>;
+  createDeal: (d: Partial<Deal>, opts?: { brokerName?: string }) => Promise<Deal>;
   updateDeal: (id: string, patch: Partial<Deal>) => Promise<void>;
   moveStage: (id: string, stage: string) => Promise<void>;
   deleteDeal: (id: string) => Promise<void>;
@@ -334,11 +334,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const replaceDeal = (d: Deal) => setData((s) => ({ ...s, deals: s.deals.map((x) => (x.id === d.id ? { ...d, docs: d.docs ?? {} } : x)) }));
 
-  const createDeal = useCallback(wrap(async (d: Partial<Deal>) => {
+  const createDeal = useCallback(wrap(async (d: Partial<Deal>, opts?: { brokerName?: string }) => {
     const rec = await backend.insert<Deal>('deals', { created_by: authUserId, ...d });
     setData((s) => ({ ...s, deals: [...s.deals, { ...rec, docs: rec.docs ?? {} }] }));
-    const b = data.brokers.find((x) => x.id === rec.broker_id);
-    await logActivity(rec.id, 'system', `Deal created — source: ${b ? b.company : 'direct'}`);
+    // opts.brokerName covers a broker created moments ago (not in this render's list yet).
+    const bName = rec.broker_id ? (opts?.brokerName ?? data.brokers.find((x) => x.id === rec.broker_id)?.company) : undefined;
+    await logActivity(rec.id, 'system', `Deal created — source: ${bName ?? 'direct'}`);
     return rec;
   }), [authUserId, data.brokers, logActivity, wrap]);
 

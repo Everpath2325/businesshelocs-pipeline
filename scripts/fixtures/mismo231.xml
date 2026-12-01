@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LOAN_APPLICATION MISMOVersionID="2.3.1">
+  <_DATA_INFORMATION/>
+  <INTERVIEWER_INFORMATION InterviewersName="Pat Lee" InterviewersEmployerName="Apex Funding Group"/>
+  <LIABILITY _Type="MortgageLoan" _UnpaidBalanceAmount="201500" REO_ID="REO1"/>
+  <LIABILITY _Type="HELOC" _UnpaidBalanceAmount="30000" REO_ID="REO1" _PayoffStatusIndicator="Y"/>
+  <LIABILITY _Type="Installment" _UnpaidBalanceAmount="12000"/>
+  <LOAN_PURPOSE _Type="Refinance" PropertyUsageType="PrimaryResidence"/>
+  <MORTGAGE_TERMS BaseLoanAmount="90000" LenderCaseIdentifier="APX-7781"/>
+  <PROPERTY _StreetAddress="2210 Cedar Ln" _City="Canton" _State="MI" _PostalCode="48187"/>
+  <REO_PROPERTY REO_ID="REO1" _SubjectIndicator="Y" _StreetAddress="2210 Cedar Ln" _City="Canton" _State="MI" _PostalCode="48187" _MarketValueAmount="415000"/>
+  <TRANSMITTAL_DATA PropertyEstimatedValueAmount="420000"/>
+  <_BORROWER BorrowerID="B1" _FirstName="Luis" _LastName="Ortega" _PrintPositionType="Borrower" _SSN="111-22-3333" _BirthDate="1984-02-03" _HomeTelephoneNumber="7345550123">
+    <_RESIDENCE _StreetAddress="2210 Cedar Ln" _City="Canton" _State="MI" _PostalCode="48187" BorrowerResidencyType="Current"/>
+    <EMPLOYER _Name="Ortega Landscaping Inc" _StreetAddress="2210 Cedar Ln" _City="Canton" _State="MI" _PostalCode="48187" EmploymentBorrowerSelfEmployedIndicator="Y" EmploymentCurrentIndicator="Y"/>
+    <CONTACT_POINT _Type="Email" _Value="luis@ortegalandscaping.com"/>
+    <CREDIT_SCORE _Value="701"/>
+    <CREDIT_SCORE _Value="688"/>
+    <CREDIT_SCORE _Value="695"/>
+  </_BORROWER>
+</LOAN_APPLICATION>

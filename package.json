@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "build:demo": "vite build --mode demo --outDir dist-demo",
     "preview": "vite preview",
-    "test": "tsx scripts/esm.test.ts && tsx scripts/comp.test.ts && tsx scripts/reader.test.ts && tsx scripts/import.test.ts && tsx scripts/api.test.ts && tsx scripts/safepath.test.ts"
+    "test": "tsx scripts/esm.test.ts && tsx scripts/comp.test.ts && tsx scripts/reader.test.ts && tsx scripts/import.test.ts && tsx scripts/api.test.ts && tsx scripts/safepath.test.ts && tsx scripts/mismo.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -21,6 +21,7 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "@xmldom/xmldom": "^0.8.15",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
     "vite": "^5.4.11",

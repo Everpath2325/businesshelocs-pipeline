@@ -105,7 +105,7 @@ export interface MappedExtract {
  * Turns a reader result into deal fields. This is the single choke point
  * that enforces the rules above, regardless of what the reader returns.
  */
-export function extractToDealFields(x: ApplicationExtract): MappedExtract {
+export function extractToDealFields(x: ApplicationExtract, opts: { purposeSetOnOffers?: boolean } = {}): MappedExtract {
   const warnings = [...(x.warnings ?? [])];
   const f: Partial<Deal> = {};
 
@@ -136,7 +136,7 @@ export function extractToDealFields(x: ApplicationExtract): MappedExtract {
   f.fico_band = scoreToBand(x.credit_score);
   f.purpose_of_funds = scrub(x.purpose_of_funds);
   if (x.purpose) f.purpose = x.purpose;
-  else warnings.push('Loan purpose unclear — confirm business vs. consumer (this decides broker comp).');
+  else if (!opts.purposeSetOnOffers) warnings.push('Loan purpose unclear — confirm business vs. consumer (this decides broker comp).');
 
   const filledKeys = (Object.keys(f) as (keyof Deal)[]).filter((k) => f[k] != null && f[k] !== '');
   // Keep only non-null values so we never blank out what the user already typed.

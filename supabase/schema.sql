@@ -304,8 +304,14 @@ create index if not exists deal_files_deal_idx on public.deal_files(deal_id);
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('applications', 'applications', false, 26214400,
-        array['application/pdf','image/jpeg','image/png','image/webp','image/heic'])
+        array['application/pdf','image/jpeg','image/png','image/webp','image/heic','application/xml','text/xml'])
 on conflict (id) do nothing;
+-- Keep an existing bucket in step (XML = MISMO loan files attached to deals).
+update storage.buckets
+   set public = false,
+       file_size_limit = 26214400,
+       allowed_mime_types = array['application/pdf','image/jpeg','image/png','image/webp','image/heic','application/xml','text/xml']
+ where id = 'applications';
 
 -- ---------- Commission ledger -----------------------------------------
 create table if not exists public.payments (
