@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { DOMParser } from '@xmldom/xmldom';
-import { parseMismo, representativeScore } from '../src/lib/mismo';
+import { parseMismo, representativeScore, tidy } from '../src/lib/mismo';
 import { extractToDealFields } from '../src/lib/applicationReader';
 
 // xmldom logs parse problems to the console; keep test output clean.
@@ -80,6 +80,45 @@ const yes = (label: string, cond: boolean) => { if (!cond) { fails++; console.lo
     for (const secret of ['111-22-3333', '1984-02-03']) yes(`2.3.1 never carries "${secret}"`, !blob.includes(secret));
   }
 }
+
+// ---------------------------------------------------------------- Figure export (MISMO 3.4, Figure's layout)
+{
+  const r = parse(readFileSync('scripts/fixtures/figure_mismo34.xml', 'utf8'));
+  yes('Figure parses', r.ok);
+  if (r.ok) {
+    const { data } = r; const x = data.extract;
+    eq('Figure borrower tagged "Cosigner" is still the borrower', x.borrower_name, 'Jordan Castellano');
+    eq('Figure title holder is not a co-borrower', x.co_borrower_name, null);
+    eq('Figure email', x.borrower_email, 'jordan@example.com');
+    eq('Figure phone', x.borrower_phone, '5555550101');
+    eq('Figure business = LLC on title, tidied', x.business_name, 'Castellano Signature Homes LLC');
+    eq('Figure property = subject, tidied from ALL CAPS', x.home_address, { street: '500 Lakeview Trl', city: 'Ashbury', state: 'SC', zip: '29700' });
+    eq('Figure occupancy from "Investment property" label', x.occupancy, 'investment');
+    eq('Figure value', x.property_value, 1250000);
+    eq('Figure first-lien HELOC → $0 existing liens', x.existing_liens, 0);
+    eq('Figure line amount', x.requested_amount, 350000);
+    eq('Figure initial draw', data.deal_extras.initial_draw, 349625);
+    eq('Figure rate', data.deal_extras.rate, 10.7);
+    eq('Figure credit', x.credit_score, 760);
+    eq('Figure loan number', data.loan_number, '1-00000-0001');
+    eq('Figure: own company (LoanOriginatorType Lender) is not a broker suggestion', data.originator_company, null);
+    yes('Figure: notes who else is on title', (x.warnings ?? []).some((w) => w.includes('Also on title (not a borrower): Peter Castellano')));
+    yes('Figure: notes where the borrower lives', (x.warnings ?? []).some((w) => w.includes('investment property') && w.includes('12 Orchard Hill Ln')));
+    const m = extractToDealFields(x, { purposeSetOnOffers: true });
+    eq('Figure: $0 liens survive mapping', m.fields.existing_liens, 0);
+    eq('Figure: FICO band', m.fields.fico_band, '760–779');
+    eq('Figure: occupancy mapped', m.fields.occupancy, 'investment');
+    eq('Figure: purpose left for offers', m.fields.purpose, undefined);
+    const blob = JSON.stringify({ data, m });
+    for (const secret of ['900000001', '1980-01-01', 'White', 'Male', '20000', '100 Commerce Way', 'Midtown', 'Lit Financial', 'LIT_FINANCIAL'])
+      yes(`Figure never carries "${secret}"`, !blob.includes(secret));
+  }
+}
+eq('tidy: ALL CAPS street', tidy('1420 BARRON POINT RD'), '1420 Barron Point Rd');
+eq('tidy: keeps LLC', tidy('SIMONINI SIGNATURE HOMES LLC'), 'Simonini Signature Homes LLC');
+eq('tidy: ordinals and Mc', tidy('21ST AVE MCDONALD'), '21st Ave McDonald');
+eq('tidy: underscores', tidy('LIT_FINANCIAL_CORPORATION'), 'Lit Financial Corporation');
+eq('tidy: leaves mixed case', tidy('McAllister Holdings, Inc.'), 'McAllister Holdings, Inc.');
 
 // ---------------------------------------------------------------- fallbacks
 {

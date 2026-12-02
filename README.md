@@ -90,6 +90,8 @@ Click **Upload MISMO** in the top bar and drop in one or more MISMO XML exports 
 
 MISMO data runs through the same `extractToDealFields()` rules as the application reader. SSNs, birth dates and bank details are never read, and the business address is only used to warn when it matches the home address. Fannie Mae 3.2 (.fnm) files aren't MISMO and are rejected with a message.
 
+Figure exports have their own layout, and it's handled: the borrower is tagged "Cosigner", the business is an LLC on title, occupancy comes from the subject address label ("Investment property"), a first-lien HELOC means $0 existing liens, and the initial draw and note rate are carried onto the deal. Your own company, listed as the lender/originator, is never suggested as a broker. A scrubbed copy of that layout is the test fixture `scripts/fixtures/figure_mismo34.xml`.
+
 ---
 
 ## Developing

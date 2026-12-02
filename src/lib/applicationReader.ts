@@ -131,7 +131,8 @@ export function extractToDealFields(x: ApplicationExtract, opts: { purposeSetOnO
 
   f.occupancy = x.occupancy ?? 'primary';
   f.property_value = money(x.property_value);
-  f.existing_liens = money(x.existing_liens);
+  // $0 is a real answer for liens (free and clear / first-lien HELOC), unlike the other amounts.
+  f.existing_liens = x.existing_liens === 0 ? 0 : money(x.existing_liens);
   f.requested_amount = money(x.requested_amount);
   f.fico_band = scoreToBand(x.credit_score);
   f.purpose_of_funds = scrub(x.purpose_of_funds);

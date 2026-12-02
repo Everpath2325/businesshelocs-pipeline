@@ -123,6 +123,8 @@ export function MismoImport({ onClose, onCreated }: { onClose: () => void; onCre
             ...m.fields,
             borrower_name: m.fields.borrower_name!,
             lender_loan_number: d.loan_number ?? null,
+            initial_draw: d.deal_extras.initial_draw,
+            rate: d.deal_extras.rate,
             broker_id: brokerId,
             loa_id: me.id,
             stage: 'received',
@@ -229,11 +231,13 @@ export function MismoImport({ onClose, onCreated }: { onClose: () => void; onCre
                 <Row k="Email" v={it.mapped.fields.borrower_email} />
                 <Row k="Phone" v={it.mapped.fields.borrower_phone} />
                 <Row k="Business" v={it.mapped.fields.business_name} />
-                <Row k="Home address" v={[it.mapped.fields.property_address, [it.mapped.fields.property_city, it.mapped.fields.property_state].filter(Boolean).join(', '), it.mapped.fields.property_zip].filter(Boolean).join(' ') || null} wide />
+                <Row k="Property address" v={[it.mapped.fields.property_address, [it.mapped.fields.property_city, it.mapped.fields.property_state].filter(Boolean).join(', '), it.mapped.fields.property_zip].filter(Boolean).join(' ') || null} wide />
                 <Row k="Occupancy" v={it.data.extract.occupancy ? ({ primary: 'Primary', second: 'Second home', investment: 'Investment' } as const)[it.data.extract.occupancy] : null} />
-                <Row k="Home value" v={it.mapped.fields.property_value != null ? money(it.mapped.fields.property_value) : null} />
+                <Row k="Property value" v={it.mapped.fields.property_value != null ? money(it.mapped.fields.property_value) : null} />
                 <Row k="Existing liens" v={it.mapped.fields.existing_liens != null ? money(it.mapped.fields.existing_liens) : null} />
-                <Row k="Requested" v={it.mapped.fields.requested_amount != null ? money(it.mapped.fields.requested_amount) : null} />
+                <Row k="Line amount" v={it.mapped.fields.requested_amount != null ? money(it.mapped.fields.requested_amount) : null} />
+                {it.data.deal_extras.initial_draw != null && <Row k="Initial draw" v={money(it.data.deal_extras.initial_draw)} />}
+                {it.data.deal_extras.rate != null && <Row k="Rate" v={`${it.data.deal_extras.rate}%`} />}
                 <Row k="FICO" v={it.mapped.fields.fico_band} />
                 <Row k="Loan # (file)" v={it.data.loan_number} />
               </dl>

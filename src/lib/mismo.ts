@@ -26,6 +26,8 @@ export interface MismoData {
   loan_number: string | null;   // lender loan number from the file, if present
   originator_company: string | null; // loan origination company / broker company named in the file
   originator_name: string | null;    // individual loan originator named in the file
+  /** Loan terms some exports include (e.g. Figure): initial draw and note rate (%). */
+  deal_extras: { initial_draw: number | null; rate: number | null };
 }
 export type MismoResult = { ok: true; data: MismoData } | { ok: false; error: string };
 
@@ -83,6 +85,21 @@ const num = (v: string | null): number | null => {
 };
 const pos = (v: string | null): number | null => { const n = num(v); return n != null && n > 0 ? n : null; };
 const joinName = (...parts: (string | null)[]) => parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() || null;
+const KEEP_UPPER = new Set(['LLC', 'LLP', 'LP', 'INC', 'PLLC', 'PC', 'DBA', 'PO', 'NE', 'NW', 'SE', 'SW', 'II', 'III', 'IV', 'USA', 'HVAC']);
+/** Some LOS exports are ALL CAPS ("1420 BARRON POINT RD"). Title-case those; leave mixed-case text alone. */
+export function tidy(v: string | null | undefined): string | null {
+  if (v == null) return null;
+  const t = v.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t) return null;
+  if (!/[A-Z]/.test(t) || t !== t.toUpperCase()) return t;
+  return t.split(' ').map((w) => {
+    const bare = w.replace(/[^A-Z0-9]/g, '');
+    if (KEEP_UPPER.has(bare)) return w;
+    if (/^\d+(ST|ND|RD|TH)$/.test(bare)) return w.toLowerCase();
+    return w.toLowerCase().replace(/(^|[-'’(\/])([a-z])/g, (_, p1: string, c: string) => p1 + c.toUpperCase()).replace(/^Mc([a-z])/, (_, c: string) => 'Mc' + c.toUpperCase());
+  }).join(' ');
+}
+const tidyAddr = (a: ExtractedAddress | null): ExtractedAddress | null => a && ({ ...a, street: tidy(a.street), city: tidy(a.city), state: a.state ? a.state.toUpperCase() : null });
 const normStreet = (s?: string | null) => (s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const sameAddr = (a: ExtractedAddress | null, b: ExtractedAddress | null) =>
   !!a?.street && !!b?.street && normStreet(a.street) === normStreet(b.street) && normStreet(a.zip).slice(0, 5) === normStreet(b.zip).slice(0, 5);
@@ -112,6 +129,8 @@ function address3(a: El | null): ExtractedAddress | null {
     ?? joinName(val(a, 'AddressNumberText'), val(a, 'StreetPrimaryDirectionText'), val(a, 'StreetName'), val(a, 'StreetSuffixText'), val(a, 'StreetPostDirectionText'));
   const unit = val(a, 'AddressUnitIdentifier');
   if (street && unit && !street.toLowerCase().includes(unit.toLowerCase())) street = `${street} ${val(a, 'AddressUnitDesignatorType') ?? 'Unit'} ${unit}`;
+  const extra = val(a, 'AddressAdditionalLineText');
+  if (street && extra && !street.toLowerCase().includes(extra.toLowerCase())) street = `${street} ${extra}`;
   const out = { street: street ?? null, city: val(a, 'CityName'), state: val(a, 'StateCode'), zip: val(a, 'PostalCode') };
   return out.street || out.city || out.zip ? out : null;
 }
@@ -132,17 +151,32 @@ function parse3(root: El, version: string): MismoData {
 
   // ---- parties
   const parties = all(deal, 'PARTIES/PARTY');
+  // A borrower is an individual whose role is "Borrower", or who carries a BORROWER block under
+  // another role (Figure exports tag the borrower "Cosigner"). Explicit "Borrower" roles sort first.
   const borrowers = parties
-    .map((p) => ({ party: p, role: roleTypes(p).find((r) => r.type === 'Borrower')?.role ?? null }))
-    .filter((b): b is { party: El; role: El } => !!b.role);
+    .filter((p) => !!kid(p, 'INDIVIDUAL'))
+    .map((p) => {
+      const rs = roleTypes(p);
+      const explicit = rs.find((r) => r.type === 'Borrower');
+      return { party: p, role: explicit?.role ?? rs.find((r) => !!kid(r.role, 'BORROWER'))?.role ?? null, explicit: !!explicit };
+    })
+    .filter((b): b is { party: El; role: El; explicit: boolean } => !!b.role)
+    .sort((a, b) => Number(b.explicit) - Number(a.explicit));
   const primaryIdx = Math.max(0, borrowers.findIndex((b) => val(b.role, 'BORROWER/BORROWER_DETAIL/BorrowerClassificationType') === 'Primary'));
   const primary = borrowers[primaryIdx] ?? null;
   const co = borrowers.find((_, i) => i !== primaryIdx) ?? null;
   if (borrowers.length > 2) warnings.push(`${borrowers.length} borrowers on file — only the first two were read.`);
 
-  const borrower_name = primary ? partyName3(primary.party) : null;
+  const borrower_name = tidy(primary ? partyName3(primary.party) : null);
   if (borrower_name) sources.borrower_name = 'Borrower party name';
-  const co_borrower_name = co ? partyName3(co.party) : null;
+  const co_borrower_name = tidy(co ? partyName3(co.party) : null);
+
+  // People on title who aren't borrowers (e.g. a spouse or relative) — shown, not mapped.
+  const borrowerParties = new Set(borrowers.map((b) => b.party));
+  const onTitle = parties
+    .filter((p) => !!kid(p, 'INDIVIDUAL') && !borrowerParties.has(p) && roleTypes(p).some((r) => r.type === 'TitleHolder'))
+    .map((p) => tidy(partyName3(p))).filter((n): n is string => !!n);
+  if (onTitle.length) warnings.push(`Also on title (not a borrower): ${onTitle.join(', ')}.`);
 
   const contacts = primary ? all(primary.party, 'INDIVIDUAL/CONTACT_POINTS/CONTACT_POINT') : [];
   const borrower_email = contacts.map((c) => val(c, 'CONTACT_POINT_EMAIL/ContactPointEmailValue')).find(Boolean) ?? null;
@@ -154,13 +188,19 @@ function parse3(root: El, version: string): MismoData {
   // Current residence (used as a fallback and as a cross-check)
   const residences = primary ? all(primary.role, 'BORROWER/RESIDENCES/RESIDENCE') : [];
   const currentRes = residences.find((r) => val(r, 'RESIDENCE_DETAIL/BorrowerResidencyType') === 'Current') ?? null;
-  const residenceAddr = address3(one(currentRes, 'ADDRESS'));
+  const residenceAddr = tidyAddr(address3(one(currentRes, 'ADDRESS'))
+    ?? address3(all(primary?.party, 'ADDRESSES/ADDRESS').find((a) => val(a, 'AddressType') === 'Current' && !!val(a, 'AddressLineText')) ?? null));
 
   // Self-employed business (name only goes on the deal; its address is only used to warn)
   const employers = primary ? all(primary.role, 'BORROWER/EMPLOYERS/EMPLOYER') : [];
   const selfEmp = employers.filter((e) => truthy(val(e, 'EMPLOYMENT/EmploymentBorrowerSelfEmployedIndicator')) && val(e, 'EMPLOYMENT/EmploymentStatusType') !== 'Previous');
-  const business_name = selfEmp.map((e) => val(e, 'LEGAL_ENTITY/LEGAL_ENTITY_DETAIL/FullName')).find(Boolean) ?? null;
-  const business_address = selfEmp.map((e) => address3(one(e, 'ADDRESS'))).find(Boolean) ?? null;
+  const entityParties = parties.filter((p) => !!kid(p, 'LEGAL_ENTITY') && roleTypes(p).some((r) => r.type === 'Borrower' || r.type === 'TitleHolder' || !!kid(r.role, 'BORROWER')));
+  const business_name = tidy(selfEmp.map((e) => val(e, 'LEGAL_ENTITY/LEGAL_ENTITY_DETAIL/FullName')).find(Boolean)
+    ?? entityParties.map((p) => val(p, 'LEGAL_ENTITY/LEGAL_ENTITY_DETAIL/FullName')).find(Boolean) ?? null);
+  if (business_name) sources.business_name = selfEmp.length ? 'Self-employed business' : 'Company on the loan / title';
+  // Business addresses are read ONLY to warn if one matches the home address; never returned.
+  const business_address = selfEmp.map((e) => address3(one(e, 'ADDRESS'))).find(Boolean)
+    ?? entityParties.flatMap((p) => all(p, 'ADDRESSES/ADDRESS')).map(address3).find((a) => !!a?.street) ?? null;
 
   // Credit: middle score of the primary borrower, else of everything on file
   let scores = primary ? desc(primary.party, 'CreditScoreValue').map((e) => num(txt(e))).filter((n): n is number => n != null) : [];
@@ -168,13 +208,28 @@ function parse3(root: El, version: string): MismoData {
     scores = desc(deal, 'CreditScoreValue').map((e) => num(txt(e))).filter((n): n is number => n != null);
     if (scores.length) sources.credit_score = 'Credit scores on file (not tied to a borrower)';
   } else sources.credit_score = 'Primary borrower credit scores (middle)';
+  if (!scores.length) {
+    scores = desc(deal, 'LoanLevelCreditScoreValue').map((e) => num(txt(e))).filter((n): n is number => n != null);
+    if (scores.length) sources.credit_score = 'Loan-level credit score';
+  }
   const credit_score = representativeScore(scores);
 
   // ---- subject property (the HELOC collateral = the home)
   const subject = one(deal, 'COLLATERALS/COLLATERAL/SUBJECT_PROPERTY');
-  let home_address = address3(one(subject, 'ADDRESS'));
+  let home_address = tidyAddr(address3(one(subject, 'ADDRESS')));
   if (home_address?.street) sources.home_address = 'Subject property';
-  const occupancy = occupancyOf(val(subject, 'PROPERTY_DETAIL/PropertyUsageType'));
+  // Occupancy: the usage field if present; else the subject address label (Figure: "Investment property");
+  // else the borrower's intent to occupy; else primary if the subject is where the borrower lives.
+  let occupancy = occupancyOf(val(subject, 'PROPERTY_DETAIL/PropertyUsageType'));
+  if (!occupancy) {
+    const label = `${val(subject, 'ADDRESS/AddressTypeOtherDescription') ?? ''} ${val(subject, 'ADDRESS/AddressType') ?? ''}`;
+    if (/invest|rental/i.test(label)) occupancy = 'investment';
+    else if (/second|vacation/i.test(label)) occupancy = 'second';
+    else if (/primary\s*res|owner/i.test(label)) occupancy = 'primary';
+    if (occupancy) sources.occupancy = 'Subject property address label';
+  }
+  if (!occupancy && primary && val(primary.role, 'BORROWER/DECLARATION/DECLARATION_DETAIL/IntentToOccupyType') === 'Yes') { occupancy = 'primary'; sources.occupancy = 'Borrower intends to occupy'; }
+  if (!occupancy && residenceAddr && sameAddr(home_address, residenceAddr)) { occupancy = 'primary'; sources.occupancy = 'Subject property is the borrower\'s current address'; }
 
   // Owned properties (ULAD "real estate owned")
   const owned = desc(deal, 'OWNED_PROPERTY').map((op) => ({
@@ -188,10 +243,13 @@ function parse3(root: El, version: string): MismoData {
   const subjectOwned = owned.find((o) => o.subject) ?? (home_address ? owned.find((o) => sameAddr(o.addr, home_address)) : undefined) ?? null;
 
   if (!home_address?.street) {
-    if (subjectOwned?.addr?.street) { home_address = subjectOwned.addr; sources.home_address = 'Owned property marked as subject'; }
+    if (subjectOwned?.addr?.street) { home_address = tidyAddr(subjectOwned.addr); sources.home_address = 'Owned property marked as subject'; }
     else if (residenceAddr?.street) { home_address = residenceAddr; sources.home_address = 'Borrower current residence'; warnings.push('No subject property address in the file — used the borrower\'s current residence. Confirm it\'s the HELOC property.'); }
   } else if (occupancy === 'primary' && residenceAddr?.street && !sameAddr(home_address, residenceAddr)) {
     warnings.push('Subject property is marked as a primary residence but doesn\'t match the borrower\'s current address — confirm the property address.');
+  } else if (occupancy && occupancy !== 'primary' && residenceAddr?.street && !sameAddr(home_address, residenceAddr)) {
+    const where = [residenceAddr.street, [residenceAddr.city, residenceAddr.state].filter(Boolean).join(', ')].filter(Boolean).join(', ');
+    warnings.push(`This HELOC is on ${occupancy === 'investment' ? 'an investment property' : 'a second home'}. The borrower lives at ${where}.`);
   }
 
   // Value
@@ -207,8 +265,13 @@ function parse3(root: El, version: string): MismoData {
     upb: num(val(l, 'LIABILITY_DETAIL/LiabilityUnpaidBalanceAmount')),
     payoff: truthy(val(l, 'LIABILITY_DETAIL/LiabilityPayoffStatusIndicator')),
   })).filter((l) => l.type === 'MortgageLoan' || l.type === 'HELOC');
+  const loansForLien = all(deal, 'LOANS/LOAN');
+  const subjectLoanForLien = loansForLien.find((l) => attr(l, 'LoanRoleType') === 'SubjectLoan') ?? loansForLien[0] ?? null;
+  const lienPriority = val(subjectLoanForLien, 'TERMS_OF_LOAN/LienPriorityType');
   let existing_liens: number | null = null;
-  if (subjectOwned?.lienUpb != null) {
+  if (lienPriority === 'FirstLien') {
+    existing_liens = 0; sources.existing_liens = 'This HELOC is in first lien position';
+  } else if (subjectOwned?.lienUpb != null) {
     existing_liens = subjectOwned.lienUpb; sources.existing_liens = 'Lien balance on the subject property';
   } else if (subjectOwned?.label) {
     const rels = desc(deal, 'RELATIONSHIP').map((r) => ({ from: attr(r, 'from'), to: attr(r, 'to') }));
@@ -228,7 +291,7 @@ function parse3(root: El, version: string): MismoData {
       warnings.push('Borrower owns more than one property and the file doesn\'t say which mortgages are on this one — enter existing liens manually.');
     }
   }
-  if (existing_liens == null && !liabilities.length && subjectOwned) { existing_liens = 0; sources.existing_liens = 'No mortgages on file'; }
+  if (existing_liens == null && !warnings.some((w) => /existing liens/i.test(w))) warnings.push('The file doesn\'t show existing mortgage balances on this property — enter existing liens manually.');
 
   // ---- loan
   const loans = all(deal, 'LOANS/LOAN');
@@ -238,9 +301,15 @@ function parse3(root: El, version: string): MismoData {
   if (!requested_amount) { requested_amount = pos(val(loan, 'TERMS_OF_LOAN/BaseLoanAmount')) ?? pos(val(loan, 'TERMS_OF_LOAN/NoteAmount')); if (requested_amount) sources.requested_amount = 'Loan amount'; }
   const ids = all(loan, 'LOAN_IDENTIFIERS/LOAN_IDENTIFIER');
   const lenderLoan = ids.find((i) => val(i, 'LoanIdentifierType') === 'LenderLoan');
+  const initial_draw = pos(val(loan, 'DRAW/DRAW_ACTIVITIES/DRAW_ACTIVITY/LoanDrawAmount'));
+  const rateRaw = num(val(loan, 'TERMS_OF_LOAN/NoteRatePercent')) ?? num(val(loan, 'LOAN_DETAIL/CurrentInterestRatePercent'));
+  const rate = rateRaw != null && rateRaw > 0 && rateRaw < 30 ? Math.round(rateRaw * 1000) / 1000 : null;
 
   // ---- origination company (used only to suggest a matching broker)
-  const orgParty = parties.find((p) => roleTypes(p).some((r) => r.type === 'LoanOriginationCompany' || r.type === 'MortgageBroker'));
+  // A company tagged as the lender itself (LoanOriginatorType "Lender", e.g. your own company on a
+  // Figure export) is not a referring broker, so it's never suggested as one.
+  const orgParty = parties.find((p) => roleTypes(p).some((r) => (r.type === 'LoanOriginationCompany' || r.type === 'MortgageBroker')
+    && !/^(Lender|Correspondent)$/.test(val(r.role, 'LOAN_ORIGINATOR/LoanOriginatorType') ?? '')));
   const lo = parties.find((p) => roleTypes(p).some((r) => r.type === 'LoanOriginator'));
 
   if (sameAddr(home_address, business_address)) warnings.push('Home address matches the business address on the application — confirm it is the borrower\'s residence.');
@@ -248,8 +317,9 @@ function parse3(root: El, version: string): MismoData {
   return {
     version,
     loan_number: val(lenderLoan, 'LoanIdentifier'),
-    originator_company: orgParty ? partyName3(orgParty) : null,
-    originator_name: lo ? partyName3(lo) : null,
+    originator_company: tidy(orgParty ? partyName3(orgParty) : null),
+    originator_name: tidy(lo ? partyName3(lo) : null),
+    deal_extras: { initial_draw, rate },
     extract: {
       borrower_name, co_borrower_name, borrower_email, borrower_phone, business_name,
       home_address, business_address: null, occupancy, property_value, existing_liens, requested_amount, credit_score,
@@ -343,6 +413,7 @@ function parse2(root: El, version: string): MismoData {
     loan_number: attr(terms, 'LenderCaseIdentifier'),
     originator_company: attr(kid(app, 'INTERVIEWER_INFORMATION'), 'InterviewersEmployerName'),
     originator_name: attr(kid(app, 'INTERVIEWER_INFORMATION'), 'InterviewersName'),
+    deal_extras: { initial_draw: null, rate: (() => { const r = num(attr(terms, 'RequestedInterestRatePercent')); return r != null && r > 0 && r < 30 ? r : null; })() },
     extract: {
       borrower_name, co_borrower_name: name2(co), borrower_email, borrower_phone, business_name,
       home_address, business_address: null, occupancy, property_value, existing_liens, requested_amount, credit_score,
