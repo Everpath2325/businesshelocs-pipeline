@@ -86,7 +86,7 @@ const num = (v: string | null): number | null => {
 const pos = (v: string | null): number | null => { const n = num(v); return n != null && n > 0 ? n : null; };
 const joinName = (...parts: (string | null)[]) => parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim() || null;
 const KEEP_UPPER = new Set(['LLC', 'LLP', 'LP', 'INC', 'PLLC', 'PC', 'DBA', 'PO', 'NE', 'NW', 'SE', 'SW', 'II', 'III', 'IV', 'USA', 'HVAC']);
-/** Some LOS exports are ALL CAPS ("1420 BARRON POINT RD"). Title-case those; leave mixed-case text alone. */
+/** Some LOS exports are ALL CAPS ("500 LAKEVIEW TRL"). Title-case those; leave mixed-case text alone. */
 export function tidy(v: string | null | undefined): string | null {
   if (v == null) return null;
   const t = v.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();

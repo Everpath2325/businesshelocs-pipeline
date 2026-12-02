@@ -114,8 +114,8 @@ const yes = (label: string, cond: boolean) => { if (!cond) { fails++; console.lo
       yes(`Figure never carries "${secret}"`, !blob.includes(secret));
   }
 }
-eq('tidy: ALL CAPS street', tidy('1420 BARRON POINT RD'), '1420 Barron Point Rd');
-eq('tidy: keeps LLC', tidy('SIMONINI SIGNATURE HOMES LLC'), 'Simonini Signature Homes LLC');
+eq('tidy: ALL CAPS street', tidy('500 LAKEVIEW TRL'), '500 Lakeview Trl');
+eq('tidy: keeps LLC', tidy('CASTELLANO SIGNATURE HOMES LLC'), 'Castellano Signature Homes LLC');
 eq('tidy: ordinals and Mc', tidy('21ST AVE MCDONALD'), '21st Ave McDonald');
 eq('tidy: underscores', tidy('LIT_FINANCIAL_CORPORATION'), 'Lit Financial Corporation');
 eq('tidy: leaves mixed case', tidy('McAllister Holdings, Inc.'), 'McAllister Holdings, Inc.');
